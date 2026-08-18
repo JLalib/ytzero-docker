@@ -1,0 +1,46 @@
+version: '3.8'
+services:
+  ytzero:
+    image: ghcr.io/pelski/ytzero:latest
+    container_name: ytzero
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    volumes:
+      # Persistencia: DB, config, cache
+      - ./data:/data
+      # Almacén videos descargados (opcional, requiere PLUGINS_YTDLP_ENABLED=true)
+      - ./videos:/videos
+    environment:
+      - TZ=Europe/Madrid
+      # yt-dlp plugin (descarga videos, disabled by default)
+      - PLUGINS_YTDLP_ENABLED=false
+      # Si habilitas yt-dlp, descomenta y configura:
+      # - PLUGINS_YTDLP_DOWNLOADS_PATH=/videos
+      # - PLUGINS_YTDLP_QUALITY=720p
+      # - PLUGINS_YTDLP_STORAGE_CAP_GB=200
+      # - PLUGINS_YTDLP_AUTO_DELETE=true
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Opcional: Caddy reverse proxy HTTPS
+  # caddy:
+  #   image: caddy:latest
+  #   container_name: ytzero-caddy
+  #   restart: unless-stopped
+  #   ports:
+  #     - "80:80"
+  #     - "443:443"
+  #   volumes:
+  #     - ./Caddyfile:/etc/caddy/Caddyfile
+  #     - caddy_data:/data
+  #     - caddy_config:/config
+  #   depends_on:
+  #     - ytzero
+
+# volumes:
+#   caddy_data:
+#   caddy_config:

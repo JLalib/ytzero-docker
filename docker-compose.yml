@@ -8,34 +8,11 @@ services:
       - "3001:3001"
     volumes:
       - ./data:/data
-      - ./videos:/videos
     environment:
-      - TZ=Europe/Madrid
-      - PLUGINS_YTDLP_ENABLED=true
-      - PLUGINS_YTDLP_DOWNLOADS_PATH=/videos
-      - PLUGINS_YTDLP_QUALITY=720p
-      - PLUGINS_YTDLP_STORAGE_CAP_GB=200
-      - PLUGINS_YTDLP_AUTO_DELETE=true
+      TZ=Europe/Madrid
+      - PLUGINS_YTDLP_ENABLED=false
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3001"]
       interval: 30s
       timeout: 5s
       retries: 3
-
-  caddy:
-    image: caddy:latest
-    container_name: ytzero-caddy
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      - ytzero
-
-volumes:
-  caddy_data:
-  caddy_config:
